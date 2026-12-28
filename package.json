@@ -1,0 +1,43 @@
+{
+  "name": "@miorin/dsh-atelier",
+  "version": "0.1.0",
+  "description": "Workspace tabs and session sidebars for DeepSeek Harness plugins",
+  "type": "module",
+  "license": "MIT",
+  "engines": { "node": ">=22.18.0" },
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
+    "./cache": { "types": "./dist/cache.d.ts", "default": "./dist/cache.js" }
+  },
+  "files": ["dist", "LICENSE", "THIRD-PARTY-NOTICES.md", "DESIGN.md", "README.md", "README.zh.md"],
+  "scripts": {
+    "build": "tsc && node scripts/styles.mts",
+    "prepare": "npm run build 1>&2",
+    "typecheck": "tsc --noEmit",
+    "test": "npm run build && node --test test/*.test.mts",
+    "check": "npm test"
+  },
+  "peerDependencies": { "react": ">=19 <20" },
+  "dependencies": {
+    "@miorin/dsh-client-micro-ui": "file:../dsh-client-micro-ui",
+    "@miorin/dsh-session-list": "0.2.5"
+  },
+  "devDependencies": {
+    "@deepseek-ai/cordis": "4.3.0",
+    "@deepseek-ai/dsh-client-connection": "0.4.0-rc.1",
+    "@deepseek-ai/dsh-client-locale": "0.4.0-rc.1",
+    "@deepseek-ai/dsh-client-shortcuts": "0.4.0-rc.1",
+    "@deepseek-ai/dsh-client-ui-layout": "0.4.0-rc.1",
+    "@deepseek-ai/dsh-client-ui-primitives": "0.4.0-rc.1",
+    "@deepseek-ai/dsh-client-ui-renderer": "0.4.0-rc.1",
+    "@deepseek-ai/dsh-client-ui-sidebar-right": "0.4.0-rc.1",
+    "@deepseek-ai/dsh-client-ui-slots": "0.4.0-rc.1",
+    "@deepseek-ai/dsh-client-ui-workspace": "0.4.0-rc.1",
+    "@deepseek-ai/dsh-session": "0.4.0-rc.1",
+    "@types/react": "19.3.3",
+    "jsdom": "26.1.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "typescript": "5.7.3"
+  }
+}
