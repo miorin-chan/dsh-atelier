@@ -21,10 +21,10 @@
   "files": ["dist", "LICENSE", "THIRD-PARTY-NOTICES.md", "CHANGELOG.md", "DESIGN.md", "README.md", "README.zh.md"],
   "scripts": {
     "build": "node scripts/build.mts",
-    "prepare": "npm run build 1>&2",
+    "prepare": "pnpm run build 1>&2",
     "typecheck": "tsc --noEmit",
-    "test": "npm run build && node --test test/*.test.mts",
-    "check": "npm run build && npm run typecheck && node --test test/*.test.mts && node scripts/build.mts --check"
+    "test": "pnpm run build && node --test test/*.test.mts",
+    "check": "pnpm run build && pnpm run typecheck && node --test test/*.test.mts && node scripts/build.mts --check"
   },
   "dsh": {
     "build": {
