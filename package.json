@@ -18,7 +18,7 @@
     ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
     "./cache": { "types": "./dist/cache.d.ts", "default": "./dist/cache.js" }
   },
-  "files": ["dist", "LICENSE", "THIRD-PARTY-NOTICES.md", "DESIGN.md", "README.md", "README.zh.md"],
+  "files": ["dist", "LICENSE", "THIRD-PARTY-NOTICES.md", "CHANGELOG.md", "DESIGN.md", "README.md", "README.zh.md"],
   "scripts": {
     "build": "node scripts/build.mts",
     "prepare": "npm run build 1>&2",
@@ -38,7 +38,7 @@
   },
   "peerDependencies": { "react": ">=19 <20" },
   "dependencies": {
-    "@miorin/dsh-client-micro-ui": "file:../dsh-client-micro-ui",
+    "@miorin/dsh-client-micro-ui": "0.1.1",
     "@miorin/dsh-session-list": "0.2.5"
   },
   "devDependencies": {

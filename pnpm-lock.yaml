@@ -9,8 +9,8 @@ importers:
   .:
     dependencies:
       '@miorin/dsh-client-micro-ui':
-        specifier: file:../dsh-client-micro-ui
-        version: file:../dsh-client-micro-ui(react@19.3.1)
+        specifier: 0.1.1
+        version: 0.1.1(react@19.3.1)
       '@miorin/dsh-session-list':
         specifier: 0.2.5
         version: 0.2.5(489e2eac2d6205729b647ce446a2324d)
@@ -708,8 +708,8 @@ packages:
     resolution: {integrity: sha512-hloP58zRVCRSpgDxmqCWJNlizAlUgJFqG2ypq79DCvyv9tHjRYMDOcPFjzfl/A1/YxDvRCZz8wvZvmapQnKwFQ==}
     engines: {node: '>=12'}
 
-  '@miorin/dsh-client-micro-ui@file:../dsh-client-micro-ui':
-    resolution: {directory: ../dsh-client-micro-ui, type: directory}
+  '@miorin/dsh-client-micro-ui@0.1.1':
+    resolution: {integrity: sha512-QTQ+diCc4jdCDvvss5VgQOmVTHCIAqOoNCAFStqMCiou7gQCS1EabPEvRFSGKJHeRWilrJ+AKMJAFKwpvdGnqw==}
     engines: {node: ^22.18.0 || >=24.11.0}
     peerDependencies:
       react: ^18.3.0 || ^19.0.0
@@ -1731,7 +1731,7 @@ snapshots:
     dependencies:
       jsbi: 4.3.2
 
-  '@miorin/dsh-client-micro-ui@file:../dsh-client-micro-ui(react@19.3.1)':
+  '@miorin/dsh-client-micro-ui@0.1.1(react@19.3.1)':
     optionalDependencies:
       react: 19.3.1
 
