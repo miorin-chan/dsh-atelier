@@ -2,6 +2,15 @@
   "name": "@miorin/dsh-atelier",
   "version": "0.1.0",
   "description": "Workspace tabs and session sidebars for DeepSeek Harness plugins",
+  "keywords": [
+    "deepseek-harness",
+    "dsh",
+    "dsh-plugin",
+    "workspace",
+    "tabs",
+    "sidebar",
+    "react"
+  ],
   "type": "module",
   "license": "MIT",
   "engines": { "node": ">=22.18.0" },
@@ -11,11 +20,21 @@
   },
   "files": ["dist", "LICENSE", "THIRD-PARTY-NOTICES.md", "DESIGN.md", "README.md", "README.zh.md"],
   "scripts": {
-    "build": "tsc && node scripts/styles.mts",
+    "build": "node scripts/build.mts",
     "prepare": "npm run build 1>&2",
     "typecheck": "tsc --noEmit",
     "test": "npm run build && node --test test/*.test.mts",
-    "check": "npm test"
+    "check": "npm run build && npm run typecheck && node --test test/*.test.mts && node scripts/build.mts --check"
+  },
+  "dsh": {
+    "build": {
+      "inlineCss": {
+        "WorkbenchView.js": {
+          "specifier": "./workbench.css",
+          "source": "src/workbench.css"
+        }
+      }
+    }
   },
   "peerDependencies": { "react": ">=19 <20" },
   "dependencies": {
@@ -39,5 +58,17 @@
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "typescript": "5.7.3"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/miorin-chan/dsh-atelier.git"
+  },
+  "homepage": "https://github.com/miorin-chan/dsh-atelier#readme",
+  "bugs": {
+    "url": "https://github.com/miorin-chan/dsh-atelier/issues"
   }
 }
