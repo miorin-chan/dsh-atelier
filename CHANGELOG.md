@@ -2,6 +2,10 @@
 
 All notable changes to `@miorin/dsh-atelier` will be documented in this file.
 
+## 0.1.1 — 2026-12-30
+
+- Align the workspace tabs and session browser with the same Cordis event and connection types.
+
 ## 0.1.0 — 2026-12-29
 
 - Initial standalone release extracting workspace tabs, picker, navigation, and shortcut handling
