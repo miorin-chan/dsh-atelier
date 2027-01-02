@@ -6,6 +6,6 @@ Keep DSH imports type-only, React external, and the `./cache` entry independent 
 Each registration owns its resources.
 Avoid process-wide registries and module-level listeners.
 
-Use `pnpm install --frozen-lockfile`, `npm run check` and `npm pack --dry-run`.
+Use `pnpm install --frozen-lockfile`, `pnpm run check` and `pnpm pack --dry-run`.
 Rebuild the consuming plugins after changing the emitted modules and check them together in a disposable profile.
 Run `python3 docs/scripts/reflow md <path>` on Markdown changes.
