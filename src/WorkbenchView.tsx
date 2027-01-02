@@ -3,7 +3,7 @@ import { cloneElement, useEffect, useId, useLayoutEffect, useMemo, useRef, useSt
 import type { ComponentType, HTMLAttributes, KeyboardEvent as ReactKeyboardEvent, ReactElement, ReactNode } from 'react'
 import type { ShortcutCatalogEntry } from '@deepseek-ai/dsh-client-shortcuts/client'
 import type { Translate } from '@deepseek-ai/dsh-client-ui-slots'
-import { scriptRuns } from '@miorin/dsh-client-micro-ui/script-runs'
+import { scriptRuns } from '@miorin/workbench-ui/script-runs'
 import type { ViewJump } from './types.js'
 import styles from './workbench.css'
 import {
