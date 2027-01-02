@@ -1,6 +1,13 @@
 /** Workspace selection, session navigation and client preferences. */
 
 import type { SessionOrigin } from '@deepseek-ai/dsh-session/types'
+import {
+  filterWorkspaces as filterWorkspaceItems,
+  shortenWorkspacePath,
+  workspaceDisambiguatedLabel,
+  workspaceDisplayName,
+} from '@miorin/dsh-client-micro-ui/workspace-display'
+import { rankWorkspacesByRecency, toEpochMillis } from '@miorin/dsh-client-micro-ui/workspace-order'
 import { hasSessionRow, isListedSession } from '@miorin/dsh-session-list/catalog'
 
 /** Workspace metadata shared by the tab strip and its picker. */
@@ -9,6 +16,7 @@ export interface WorkbenchWorkspaceItem {
   readonly title: string
   readonly path: string
   readonly sessionIds: readonly string[]
+  readonly createdAt?: unknown
 }
 
 /** Minimal snapshot shape produced by DSH's `useWorkspaces` hook. */
@@ -441,61 +449,47 @@ export function resolveSessionWorkspaceId(
   return null
 }
 
-/** User-visible label for one Workspace, falling back to its directory basename. */
-export function workspaceDisplayName(item: Pick<WorkbenchWorkspaceItem, 'title' | 'path'>): string {
-  const trimmed = item.title.trim()
-  if (trimmed !== '') return trimmed
-  const parts = item.path.split(/[\\/]+/u).filter(part => part !== '')
-  return parts.at(-1) ?? item.path
-}
+export { shortenWorkspacePath, workspaceDisplayName }
 
 /** Only add directory context when open workspaces share a display name. */
-export function workspaceTabLabel(item: WorkbenchWorkspaceItem, tabs: readonly WorkbenchWorkspaceItem[]): string {
-  const name = workspaceDisplayName(item)
-  const others = tabs.filter(tab => tab.workspaceId !== item.workspaceId && workspaceDisplayName(tab) === name)
-  if (others.length === 0) return name
-  const directories = (path: string) => path.split(/[\\/]+/u).filter(Boolean).reverse()
-  const peers = others.map(tab => directories(tab.path))
-  const hint = directories(item.path).find((dir, depth) => peers.every(parts => parts[depth] !== dir))
-  return `${name} · ${hint ?? shortenWorkspacePath(item.path)}`
+export function workspaceTabLabel(
+  item: WorkbenchWorkspaceItem,
+  tabs: readonly WorkbenchWorkspaceItem[],
+  defaultName?: string,
+): string {
+  return workspaceDisambiguatedLabel(item, tabs, defaultName)
 }
 
-/** Compact path line replacing standard home prefixes with `~` and middle-eliding deep trees. */
-export function shortenWorkspacePath(path: string): string {
-  if (path === '') return ''
-  const homeNormalized = path
-    .replace(/^\/Users\/[^/]+(?=\/|$)/u, '~')
-    .replace(/^\/home\/[^/]+(?=\/|$)/u, '~')
-    .replace(/^[A-Za-z]:\\Users\\[^\\]+(?=\\|$)/u, '~')
-  const sep = homeNormalized.includes('\\') && !homeNormalized.includes('/') ? '\\' : '/'
-  const parts = homeNormalized.split(sep).filter((part, index) => part !== '' || index === 0)
-  if (parts.length <= 4) return homeNormalized
-  return `${parts[0]}${sep}${parts[1]}${sep}…${sep}${parts.slice(-2).join(sep)}`
-}
-
-/** Rank explicit visits first. For unvisited workspaces, use existing conversation activity. */
+/**
+ * Rank plugin-local explicit visits first, then shared browser workspace visits
+ * or non-blank conversation activity, then untouched workspaces by `createdAt`
+ * ascending (leaving timestamp-less fixtures in host order).
+ */
 export function workspaceChoiceRanks(
   items: readonly WorkbenchWorkspaceItem[],
   recentIds: readonly string[],
   sessionsById: Readonly<Record<string, WorkbenchSessionSummary | undefined>> | null,
   archivedSessionIds: readonly string[],
   acceptSession?: AcceptSession,
+  visitStamps?: Readonly<Record<string, number | undefined>> | null,
 ): ReadonlyMap<string, number> {
-  const ranks = new Map(recentIds.map((id, index) => [id, index]))
   const archived = new Set(archivedSessionIds)
-  const activity: { id: string; time: number }[] = []
-  for (const item of items) {
-    if (ranks.has(item.workspaceId)) continue
-    let time = -Infinity
-    for (const id of item.sessionIds) {
-      const session = sessionsById?.[id]
-      if (archived.has(id) || !isListedSession(session) || typeof session?.updatedAt !== 'number') continue
-      if (acceptSession && !acceptSession(id, session)) continue
-      if (Number.isFinite(session.updatedAt)) time = Math.max(time, session.updatedAt)
+  const ranked = rankWorkspacesByRecency(items, {
+    recentIds,
+    visitStamps,
+    sessionsById,
+    acceptSession: (id, session) => (
+      !archived.has(id)
+      && isListedSession(session)
+      && (!acceptSession || acceptSession(id, session))
+    ),
+  })
+  const ranks = new Map<string, number>()
+  for (const entry of ranked) {
+    if (entry.tier > 0 || toEpochMillis(entry.item.createdAt) > 0) {
+      ranks.set(entry.item.workspaceId, ranks.size)
     }
-    if (time > -Infinity) activity.push({ id: item.workspaceId, time })
   }
-  for (const { id } of activity.sort((a, b) => b.time - a.time)) ranks.set(id, ranks.size)
   return ranks
 }
 
@@ -518,16 +512,12 @@ export function workspaceActivityAt(
   return latest > -Infinity ? latest : null
 }
 
-/** Filter Workspaces by case-insensitive substring match over title, display name, or path. */
+/** Filter Workspaces by whitespace-separated terms over title, display name, or path. */
 export function filterWorkspaces(
   items: readonly WorkbenchWorkspaceItem[],
   query: string,
+  defaultName?: string,
 ): readonly WorkbenchWorkspaceItem[] {
-  const needle = query.trim().toLowerCase()
-  if (needle === '') return items
-  return items.filter(item => (
-    item.title.toLowerCase().includes(needle)
-    || workspaceDisplayName(item).toLowerCase().includes(needle)
-    || item.path.toLowerCase().includes(needle)
-  ))
+  if (query.trim() === '') return items
+  return filterWorkspaceItems(items, query, { defaultName })
 }

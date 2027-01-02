@@ -10,6 +10,7 @@ import type { ComponentType } from 'react'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
 import { createLazyPart, LazyPanel } from '@miorin/dsh-client-micro-ui/lazy-panel'
 import type { RetryButtonProps } from '@miorin/dsh-client-micro-ui/lazy-panel'
+import { createWorkspaceRecencyStore, maxSessionActivityStamp } from '@miorin/dsh-client-micro-ui/workspace-recency'
 import { createLifecycle } from './lifecycle.js'
 import { binding, mainSessionId, registerCommand, registerPageCommand } from './shortcuts.js'
 import type { SessionRows } from './shortcuts.js'
@@ -59,6 +60,8 @@ export function registerAtelier<Part>(ctx: Context, options: AtelierOptions<Part
     return (ctx.get ? ctx.get(name) : (ctx as unknown as Services)[name]) as Services[K] | undefined
   }
   const selection = createWorkspaceSelectionStore(options.storagePrefix)
+  const sharedRecency = createWorkspaceRecencyStore()
+  ctx.effect(() => () => sharedRecency.dispose(), 'atelier: workspace recency')
   const preference = createWorkbenchPreference(options.storagePrefix)
   const body = createLazyPart(Object.assign(async () => options.load(), {
     prefetch: options.load.prefetch ?? (async () => undefined),
@@ -109,6 +112,7 @@ export function registerAtelier<Part>(ctx: Context, options: AtelierOptions<Part
     cancel()
     if (from) options.handoff?.(from, workspaceScopeId(id), { preserveTiled: true })
     selection.select(id)
+    sharedRecency.recordVisit(id, maxSessionActivityStamp(rows()))
     focusRevision++
     for (const notify of focusListeners) notify()
     layout.selectPanel(panelId as MainPanelId)
@@ -132,6 +136,7 @@ export function registerAtelier<Part>(ctx: Context, options: AtelierOptions<Part
       const row = rows()?.[id]
       if (row && options.acceptSession && !options.acceptSession(id, row)) throw superseded
       destination = id
+      sharedRecency.recordVisit(workspace.workspaceId, maxSessionActivityStamp(rows()))
       options.handoff?.(workspaceScopeId(workspace.workspaceId), id, { preserveTiled: false })
     }
     try {
@@ -169,6 +174,7 @@ export function registerAtelier<Part>(ctx: Context, options: AtelierOptions<Part
     return <WorkbenchPage t={t} Icon={Icon} Tooltip={options.Tooltip} icons={options.icons}
       workspaceSelection={selection} useWorkspaces={slot.useWorkspaces ?? useWorkspaces}
       closeBinding={closeBinding} getCurrentSessionId={current} getSessionsById={rows}
+      getVisitStamps={sharedRecency.getSnapshot}
       subscribeSessions={subscribeSessions} acceptSession={options.acceptSession}
       canOpenSessionTarget={canOpen} onOpenInSession={openSession}
       renderBody={props => visible && <Surface key={props.workspace.workspaceId} {...props} kind="workspace"
@@ -205,13 +211,15 @@ export function registerAtelier<Part>(ctx: Context, options: AtelierOptions<Part
     const read = slot.useWorkspaces ?? useWorkspaces
     const workspace = read(snapshot => snapshot?.items?.find(item => item.sessionIds.includes(sessionId)) ?? null)
     const label = options.navLabel()
+    const defaultName = t('workbench.defaultWorkspace')
+    const resolvedDefault = defaultName && defaultName !== 'workbench.defaultWorkspace' ? defaultName : undefined
     return <Surface key={sessionId} kind="session" sessionId={sessionId} scopeId={sessionId} slot={slot} info={info}
       cwd={sessions?.[sessionId]?.cwd ?? null}
       workspace={workspace} activityAt={workspaceActivityAt(workspace, sessionId, sessions)}
       focusRequest={focusRequest} refreshShortcut={refreshShortcut}
       viewJump={enabled && workspace && service('layout')?.selectPanel ? {
         direction: 'up-left', label: t('workbench.openInWorkbench', { label }),
-        title: t('workbench.openInWorkbenchTitle', { label, name: workspaceDisplayName(workspace) }),
+        title: t('workbench.openInWorkbenchTitle', { label, name: workspaceDisplayName(workspace, resolvedDefault) }),
         onJump: () => openWorkspace(workspace.workspaceId, sessionId),
       } : undefined} />
   }

@@ -5,7 +5,8 @@
 
 ## 本地开发
 
-使用 Node.js 22.18 或更新版本，先构建相邻的 `dsh-client-micro-ui`，确保提供 `lazy-panel` 入口。
+使用 Node.js 22.18 或更新版本，先构建相邻的 `dsh-client-micro-ui`，确保提供 `lazy-panel`、
+`workspace-display`、`workspace-order` 与 `workspace-recency` 入口。
 在本包运行 `pnpm install --frozen-lockfile` 和 `pnpm run check`。
 消费插件以开发依赖链接本目录，构建时把代码内联到客户端，React 和 JSX 运行时仍由宿主提供。
 修改本包后重新构建消费插件。

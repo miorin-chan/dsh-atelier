@@ -307,6 +307,28 @@ test('unvisited choices use the latest valid, non-blank and non-archived session
   assert.deepEqual([...workspaceChoiceRanks(workspaces, ['ws-2'], null, []).keys()], ['ws-2'])
 })
 
+test('localizes default-workspace, ranks shared visits below plugin visits, and orders untouched workspaces by createdAt', () => {
+  assert.equal(workspaceDisplayName({ title: 'default-workspace', path: '/Users/dev/default-workspace' }, '默认工作区'), '默认工作区')
+  assert.deepEqual(
+    filterWorkspaces(
+      [{ workspaceId: 'd', title: 'default-workspace', path: '/Users/dev/default-workspace', sessionIds: [] }],
+      '默认',
+      '默认工作区',
+    ).map(item => item.workspaceId),
+    ['d'],
+  )
+  const items = [
+    { workspaceId: 'ws-new', title: 'New', path: '/new', sessionIds: [], createdAt: 3000 },
+    { workspaceId: 'ws-old', title: 'Old', path: '/old', sessionIds: [], createdAt: 1000 },
+    { workspaceId: 'ws-shared', title: 'Shared', path: '/shared', sessionIds: [], createdAt: 2000 },
+    { workspaceId: 'ws-local', title: 'Local', path: '/local', sessionIds: [], createdAt: 4000 },
+  ]
+  assert.deepEqual(
+    [...workspaceChoiceRanks(items, ['ws-local'], null, [], undefined, { 'ws-shared': 9000 }).keys()],
+    ['ws-local', 'ws-shared', 'ws-old', 'ws-new'],
+  )
+})
+
 test('side and subagent activity cannot promote a workspace in the chooser', () => {
   const items = [workspaces[0], workspaces[1], { ...workspaces[2], sessionIds: ['s-4'] }]
   const rows = {

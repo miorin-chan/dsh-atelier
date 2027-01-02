@@ -3,6 +3,7 @@
 const en = Object.freeze({
   "workbench.tabList": "Workspaces",
   "workbench.chooseWorkspace": "Choose workspace",
+  "workbench.defaultWorkspace": "Default workspace",
   "workbench.openTab": "Open workspace tab",
   "workbench.closeTab": "Close {name} tab",
   "workbench.opened": "Open",
@@ -29,6 +30,7 @@ type LocaleDict = Record<keyof typeof en, string>
 const zh: LocaleDict = Object.freeze({
   "workbench.tabList": "工作区",
   "workbench.chooseWorkspace": "选择工作区",
+  "workbench.defaultWorkspace": "默认工作区",
   "workbench.openTab": "打开工作区标签页",
   "workbench.closeTab": "关闭「{name}」标签页",
   "workbench.opened": "已打开",
@@ -53,6 +55,7 @@ const zh: LocaleDict = Object.freeze({
 const ja: LocaleDict = Object.freeze({
   "workbench.tabList": "ワークスペース",
   "workbench.chooseWorkspace": "ワークスペースを選択",
+  "workbench.defaultWorkspace": "デフォルトのワークスペース",
   "workbench.openTab": "ワークスペースのタブを開く",
   "workbench.closeTab": "「{name}」タブを閉じる",
   "workbench.opened": "開いています",
@@ -77,6 +80,7 @@ const ja: LocaleDict = Object.freeze({
 const es: LocaleDict = Object.freeze({
   "workbench.tabList": "Espacios de trabajo",
   "workbench.chooseWorkspace": "Elegir espacio de trabajo",
+  "workbench.defaultWorkspace": "Espacio de trabajo predeterminado",
   "workbench.openTab": "Abrir pestaña de espacio de trabajo",
   "workbench.closeTab": "Cerrar la pestaña «{name}»",
   "workbench.opened": "Abierto",
@@ -101,6 +105,7 @@ const es: LocaleDict = Object.freeze({
 const fr: LocaleDict = Object.freeze({
   "workbench.tabList": "Espaces de travail",
   "workbench.chooseWorkspace": "Choisir un espace de travail",
+  "workbench.defaultWorkspace": "Espace de travail par défaut",
   "workbench.openTab": "Ouvrir un onglet d’espace de travail",
   "workbench.closeTab": "Fermer l’onglet « {name} »",
   "workbench.opened": "Ouvert",
@@ -125,6 +130,7 @@ const fr: LocaleDict = Object.freeze({
 const de: LocaleDict = Object.freeze({
   "workbench.tabList": "Arbeitsbereiche",
   "workbench.chooseWorkspace": "Arbeitsbereich auswählen",
+  "workbench.defaultWorkspace": "Standardarbeitsbereich",
   "workbench.openTab": "Arbeitsbereich im Tab öffnen",
   "workbench.closeTab": "Tab „{name}“ schließen",
   "workbench.opened": "Geöffnet",
@@ -149,6 +155,7 @@ const de: LocaleDict = Object.freeze({
 const ru: LocaleDict = Object.freeze({
   "workbench.tabList": "Рабочие области",
   "workbench.chooseWorkspace": "Выбрать рабочую область",
+  "workbench.defaultWorkspace": "Рабочая область по умолчанию",
   "workbench.openTab": "Открыть вкладку рабочей области",
   "workbench.closeTab": "Закрыть вкладку «{name}»",
   "workbench.opened": "Открыта",
@@ -173,6 +180,7 @@ const ru: LocaleDict = Object.freeze({
 const pt: LocaleDict = Object.freeze({
   "workbench.tabList": "Espaços de trabalho",
   "workbench.chooseWorkspace": "Escolher espaço de trabalho",
+  "workbench.defaultWorkspace": "Espaço de trabalho padrão",
   "workbench.openTab": "Abrir aba de espaço de trabalho",
   "workbench.closeTab": "Fechar a aba “{name}”",
   "workbench.opened": "Aberto",

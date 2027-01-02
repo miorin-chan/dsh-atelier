@@ -28,6 +28,11 @@ import type {
 
 const SEARCH_THRESHOLD = 6
 
+function defaultWorkspaceLabel(t: Translate): string | undefined {
+  const value = t('workbench.defaultWorkspace')
+  return value && value !== 'workbench.defaultWorkspace' ? value : undefined
+}
+
 /** Snapshot selector hook matching DSH's `useWorkspaces` standard prop. */
 export type UseWorkspacesHook = <Selected>(selector: (snapshot: WorkspacesSnapshot) => Selected) => Selected
 
@@ -128,8 +133,12 @@ function WorkspaceChoices({
   }
   const Folder = icons?.IconFolderCloseRegular ?? FolderGlyph
   const opened = useMemo(() => new Set(tabs.map(item => item.workspaceId)), [tabs])
+  const defaultName = defaultWorkspaceLabel(t)
   const showSearch = items.length > SEARCH_THRESHOLD
-  const filtered = useMemo(() => (showSearch ? filterWorkspaces(ordered, query) : ordered), [ordered, query, showSearch])
+  const filtered = useMemo(
+    () => (showSearch ? filterWorkspaces(ordered, query, defaultName) : ordered),
+    [ordered, query, showSearch, defaultName],
+  )
   return (
     <>
       {showSearch ? (
@@ -159,7 +168,7 @@ function WorkspaceChoices({
         {filtered.length === 0 ? (
           <p className="vcs-picker-menu-note" role="status">{t('workbench.searchEmpty')}</p>
         ) : filtered.map(item => {
-          const name = workspaceDisplayName(item)
+          const name = workspaceDisplayName(item, defaultName)
           const badges = [
             item.workspaceId === sessionWorkspace?.workspaceId && t('workbench.currentSession'),
             opened.has(item.workspaceId) && t('workbench.opened'),
@@ -293,7 +302,7 @@ function WorkspaceTabBar({
         }}
       >
         {entries.map((item, index) => {
-          const name = item ? workspaceTabLabel(item, tabs) : t('workbench.chooseWorkspace')
+          const name = item ? workspaceTabLabel(item, tabs, defaultWorkspaceLabel(t)) : t('workbench.chooseWorkspace')
           const selected = item === active
           const closeLabel = t('workbench.closeTab', { name })
           return (
@@ -361,6 +370,7 @@ export interface WorkbenchPageProps {
   icons?: WorkspaceIcons
   getCurrentSessionId: () => string | null
   getSessionsById?: () => Readonly<Record<string, WorkbenchSessionSummary | undefined>> | null
+  getVisitStamps?: () => Readonly<Record<string, number | undefined>> | null
   subscribeSessions?: (listener: () => void) => () => void
   acceptSession?: AcceptSession
   canOpenSessionTarget?: (target: WorkbenchSessionTarget) => boolean
@@ -388,6 +398,7 @@ function WorkspacePageContent({
   icons,
   getCurrentSessionId,
   getSessionsById,
+  getVisitStamps,
   subscribeSessions,
   acceptSession,
   canOpenSessionTarget,
@@ -470,7 +481,14 @@ function WorkspacePageContent({
     />
   )
   if (active === null) {
-    const getChoiceRanks = () => workspaceChoiceRanks(items, workspaceSelection.getRecentIds(), sessionsById, archivedSessionIds, acceptSession)
+    const getChoiceRanks = () => workspaceChoiceRanks(
+      items,
+      workspaceSelection.getRecentIds(),
+      sessionsById,
+      archivedSessionIds,
+      acceptSession,
+      getVisitStamps?.() ?? null,
+    )
     return (
       <div
         className="vcs-workbench-shell"

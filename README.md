@@ -5,7 +5,8 @@ See [the design](DESIGN.md) for behavior and [the Chinese guide](README.zh.md) f
 
 ## Local development
 
-Use Node.js 22.18 or newer. Build the neighboring `dsh-client-micro-ui` package first for its `lazy-panel` export.
+Use Node.js 22.18 or newer. Build the neighboring `dsh-client-micro-ui` package first for its `lazy-panel`,
+`workspace-display`, `workspace-order`, and `workspace-recency` exports.
 Run `pnpm install --frozen-lockfile` and `pnpm run check` here.
 Link this directory as a development dependency of the plugin and rebuild the plugin after changes.
 Bundle the library with the client, keeping React and the JSX runtime external.
